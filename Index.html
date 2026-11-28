@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eddie Corp</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
+  header { background: #0b3d91; color: white; padding: 20px; text-align: center; }
+  header h1 { margin: 0; cursor: pointer; }
+  header p { margin: 5px 0 0; font-size: 14px; }
+  .wrap { max-width: 1000px; margin: auto; padding: 15px; }
+  .crumbs { margin: 10px 0; font-size: 14px; }
+  .crumbs a { color: #0b3d91; cursor: pointer; text-decoration: underline; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .tile { background: white; border-radius: 10px; padding: 30px 10px; text-align: center; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .tile:hover { background: #e8efff; }
+  .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.15); display: flex; flex-direction: column; }
+  .card img { width: 100%; height: 180px; object-fit: cover; }
+  .noimg { width: 100%; height: 180px; background: #ddd; display: flex; align-items: center; justify-content: center; color: #777; }
+  .info { padding: 12px; flex: 1; }
+  .info h3 { margin: 0 0 6px; font-size: 16px; }
+  .price { color: #0a7a2f; font-weight: bold; font-size: 18px; }
+  .order { display: block; background: #25D366; color: white; text-align: center; padding: 12px; text-decoration: none; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 onclick="showHome()">Eddie Corp</h1>
+  <p>Tap a product to order on WhatsApp</p>
+</header>
+
+<div class="wrap">
+  <div class="crumbs" id="crumbs"></div>
+  <div class="tiles" id="view"><p>Loading...</p></div>
+</div>
+
+<script>
+const WHATSAPP = "233594641704";
+const CATEGORIES = ["Phones", "Laptops", "Gaming Consoles", "Other Gadgets"];
+let PRODUCTS = [];
+
+const view = document.getElementById("view");
+const crumbs = document.getElementById("crumbs");
+
+function showHome() {
+  crumbs.innerHTML = "";
+  view.className = "tiles";
+  view.innerHTML = CATEGORIES.map(c =>
+    `<div class="tile" onclick="showBrands('${c}')">${c}</div>`).join("");
+}
+
+function showBrands(cat) {
+  const brands = [...new Set(PRODUCTS.filter(p => p.category === cat).map(p => p.brand))];
+  crumbs.innerHTML = `<a onclick="showHome()">Home</a> › ${cat}`;
+  view.className = "tiles";
+  if (brands.length === 0) { view.innerHTML = "<p>Nothing available right now. Check back soon!</p>"; return; }
+  view.innerHTML = `<div class="tile" onclick="showProducts('${cat}','')">All ${cat}</div>` +
+    brands.map(b => `<div class="tile" onclick="showProducts('${cat}','${b}')">${b}</div>`).join("");
+}
+
+function showProducts(cat, brand) {
+  const list = PRODUCTS.filter(p => p.category === cat && (brand === "" || p.brand === brand));
+  crumbs.innerHTML = `<a onclick="showHome()">Home</a> › <a onclick="showBrands('${cat}')">${cat}</a>` + (brand ? ` › ${brand}` : "");
+  view.className = "tiles";
+  view.innerHTML = list.map(p => {
+    const pic = p.image ? `<img src="${p.image}" alt="${p.name}">` : `<div class="noimg">Photo coming soon</div>`;
+    const msg = encodeURIComponent(`Hi Eddie Corp, I'm interested in the ${p.name} (${p.price}). Is it available?`);
+    return `<div class="card">${pic}<div class="info"><h3>${p.name}</h3><div class="price">${p.price}</div></div>` +
+      `<a class="order" href="https://wa.me/${WHATSAPP}?text=${msg}" target="_blank">Order on WhatsApp</a></div>`;
+  }).join("");
+}
+
+fetch("products.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(d => { PRODUCTS = d.products || []; showHome(); })
+  .catch(() => { view.innerHTML = "<p>Could not load products. Please refresh the page.</p>"; });
+</script>
+</body>
+</html>
