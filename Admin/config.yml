@@ -1,0 +1,28 @@
+backend:
+  name: github
+  repo: kobbyshapiro-hub/eddie-corp
+  branch: main
+  base_url: https://api.netlify.com
+  auth_endpoint: auth
+
+media_folder: "images"
+public_folder: "/images"
+
+collections:
+  - name: "catalogue"
+    label: "Eddie Corp"
+    files:
+      - name: "products"
+        label: "Products"
+        file: "products.json"
+        fields:
+          - label: "Products"
+            name: "products"
+            widget: "list"
+            summary: "{{fields.name}} - {{fields.price}}"
+            fields:
+              - { label: "Category", name: "category", widget: "select", options: ["Phones", "Laptops", "Gaming Consoles", "Other Gadgets"] }
+              - { label: "Brand", name: "brand", widget: "string" }
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Price", name: "price", widget: "string" }
+              - { label: "Photo", name: "image", widget: "image", required: false }
