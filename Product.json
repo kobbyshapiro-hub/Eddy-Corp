@@ -1,0 +1,9 @@
+{
+  "products": [
+    { "category": "Phones", "brand": "Samsung", "name": "Samsung Galaxy S23", "price": "GH₵ 6,500", "image": "" },
+    { "category": "Phones", "brand": "iPhone", "name": "iPhone 13 128GB", "price": "GH₵ 7,000", "image": "" },
+    { "category": "Laptops", "brand": "HP", "name": "HP Pavilion 15", "price": "GH₵ 5,500", "image": "" },
+    { "category": "Gaming Consoles", "brand": "PS5", "name": "PlayStation 5", "price": "GH₵ 9,000", "image": "" },
+    { "category": "Other Gadgets", "brand": "Projectors", "name": "Mini Projector", "price": "GH₵ 1,200", "image": "" }
+  ]
+}
