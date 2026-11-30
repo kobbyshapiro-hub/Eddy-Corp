@@ -17,12 +17,18 @@
   .tile { background: white; border-radius: 10px; padding: 30px 10px; text-align: center; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
   .tile:hover { background: #e8efff; }
   .card { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.15); display: flex; flex-direction: column; }
-  .card img { width: 100%; height: 180px; object-fit: cover; }
+  .card img { width: 100%; height: 180px; object-fit: cover; cursor: pointer; }
   .noimg { width: 100%; height: 180px; background: #ddd; display: flex; align-items: center; justify-content: center; color: #777; }
+  .more { font-size: 12px; color: #777; padding: 6px 12px 0; }
   .info { padding: 12px; flex: 1; }
   .info h3 { margin: 0 0 6px; font-size: 16px; }
   .price { color: #0a7a2f; font-weight: bold; font-size: 18px; }
   .order { display: block; background: #25D366; color: white; text-align: center; padding: 12px; text-decoration: none; font-weight: bold; }
+  #viewer { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.92); z-index: 99; flex-direction: column; align-items: center; justify-content: center; }
+  #viewer img { max-width: 95%; max-height: 70%; object-fit: contain; }
+  #viewer .close { position: absolute; top: 10px; right: 20px; color: white; font-size: 44px; cursor: pointer; }
+  #viewer .count { color: white; margin-top: 10px; }
+  #viewer button { font-size: 18px; padding: 10px 22px; margin: 15px 8px 0; }
 </style>
 </head>
 <body>
@@ -36,20 +42,23 @@
   <div class="crumbs" id="crumbs"></div>
   <div class="tiles" id="view"><p>Loading...</p></div>
 </div>
-<div id="viewer" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);z-index:99;flex-direction:column;align-items:center;justify-content:center;">
-  <div onclick="closeViewer()" style="position:absolute;top:10px;right:20px;color:white;font-size:40px;cursor:pointer;">&times;</div>
-  <img id="viewerImg" src="" style="max-width:95%;max-height:75%;object-fit:contain;">
-  <div id="viewerCount" style="color:white;margin-top:10px;"></div>
-  <div style="margin-top:15px;">
-    <button onclick="moveViewer(-1)" style="font-size:18px;padding:10px 22px;margin:0 8px;">&#8592; Back</button>
-    <button onclick="moveViewer(1)" style="font-size:18px;padding:10px 22px;margin:0 8px;">Next &#8594;</button>
+
+<div id="viewer">
+  <div class="close" onclick="closeViewer()">&times;</div>
+  <img id="viewerImg" src="" alt="">
+  <div class="count" id="viewerCount"></div>
+  <div>
+    <button onclick="moveViewer(-1)">&#8592; Back</button>
+    <button onclick="moveViewer(1)">Next &#8594;</button>
   </div>
 </div>
- 
- <script>
+
+<script>
 const WHATSAPP = "233594641704";
 const CATEGORIES = ["Phones", "Laptops", "Gaming Consoles", "Other Gadgets"];
 let PRODUCTS = [];
+let viewImgs = [];
+let viewIndex = 0;
 
 const view = document.getElementById("view");
 const crumbs = document.getElementById("crumbs");
@@ -70,41 +79,50 @@ function showBrands(cat) {
     brands.map(b => `<div class="tile" onclick="showProducts('${cat}','${b}')">${b}</div>`).join("");
 }
 
+function photosOf(p) {
+  const extra = (p.more_images || []).map(x => (typeof x === "string" ? x : (x && x.photo)));
+  return [p.image].concat(extra).filter(Boolean);
+}
+
 function showProducts(cat, brand) {
   const list = PRODUCTS.filter(p => p.category === cat && (brand === "" || p.brand === brand));
   crumbs.innerHTML = `<a onclick="showHome()">Home</a> › <a onclick="showBrands('${cat}')">${cat}</a>` + (brand ? ` › ${brand}` : "");
   view.className = "tiles";
-  view.innerHTML = list.map(p => {
-    const imgs = [p.image].concat(p.more_images || []).filter(Boolean);
-   const pic = imgs.length ? `<img src="${imgs[0]}" alt="${p.name}" data-imgs="${imgs.join('|')}" onclick="openViewer(this)">` + (imgs.length > 1 ? `<div style="font-size:12px;color:#777;padding:6px 12px 0">${imgs.length} photos - tap to view</div>` : "") : `<div class="noimg">Photo coming soon</div>`; 
+  view.innerHTML = list.map((p, n) => {
+    const imgs = photosOf(p);
+    const pic = imgs.length
+      ? `<img src="${imgs[0]}" alt="${p.name}" onclick="openViewer(${PRODUCTS.indexOf(p)})">` +
+        (imgs.length > 1 ? `<div class="more">${imgs.length} photos - tap to view</div>` : `<div class="more">Tap to view</div>`)
+      : `<div class="noimg">Photo coming soon</div>`;
     const msg = encodeURIComponent(`Hi Eddie Corp, I'm interested in the ${p.name} (${p.price}). Is it available?`);
     return `<div class="card">${pic}<div class="info"><h3>${p.name}</h3><div class="price">${p.price}</div></div>` +
       `<a class="order" href="https://wa.me/${WHATSAPP}?text=${msg}" target="_blank">Order on WhatsApp</a></div>`;
   }).join("");
 }
 
-function nextPhoto(el) {
-  const imgs = el.dataset.imgs.split("|");
-  const i = (parseInt(el.dataset.i || "0") + 1) % imgs.length;
-  el.dataset.i = i;
-  el.src = imgs[i];
-  let viewImgs = [], viewIndex = 0;
-function openViewer(el) {
-  viewImgs = el.dataset.imgs.split("|");
+function openViewer(productIndex) {
+  viewImgs = photosOf(PRODUCTS[productIndex]);
+  if (viewImgs.length === 0) return;
   viewIndex = 0;
   showViewer();
   document.getElementById("viewer").style.display = "flex";
 }
+
 function showViewer() {
   document.getElementById("viewerImg").src = viewImgs[viewIndex];
   document.getElementById("viewerCount").textContent = (viewIndex + 1) + " / " + viewImgs.length;
 }
+
 function moveViewer(step) {
   viewIndex = (viewIndex + step + viewImgs.length) % viewImgs.length;
   showViewer();
 }
-function closeViewer() { document.getElementById("viewer").style.display = "none"; }                                                                        }
- fetch("products.json?v=" + Date.now())
+
+function closeViewer() {
+  document.getElementById("viewer").style.display = "none";
+}
+
+fetch("products.json?v=" + Date.now())
   .then(r => r.json())
   .then(d => { PRODUCTS = d.products || []; showHome(); })
   .catch(() => { view.innerHTML = "<p>Could not load products. Please refresh the page.</p>"; });
