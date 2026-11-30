@@ -36,8 +36,17 @@
   <div class="crumbs" id="crumbs"></div>
   <div class="tiles" id="view"><p>Loading...</p></div>
 </div>
-
-<script>
+<div id="viewer" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.92);z-index:99;flex-direction:column;align-items:center;justify-content:center;">
+  <div onclick="closeViewer()" style="position:absolute;top:10px;right:20px;color:white;font-size:40px;cursor:pointer;">&times;</div>
+  <img id="viewerImg" src="" style="max-width:95%;max-height:75%;object-fit:contain;">
+  <div id="viewerCount" style="color:white;margin-top:10px;"></div>
+  <div style="margin-top:15px;">
+    <button onclick="moveViewer(-1)" style="font-size:18px;padding:10px 22px;margin:0 8px;">&#8592; Back</button>
+    <button onclick="moveViewer(1)" style="font-size:18px;padding:10px 22px;margin:0 8px;">Next &#8594;</button>
+  </div>
+</div>
+ 
+ <script>
 const WHATSAPP = "233594641704";
 const CATEGORIES = ["Phones", "Laptops", "Gaming Consoles", "Other Gadgets"];
 let PRODUCTS = [];
