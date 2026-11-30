@@ -67,7 +67,7 @@ function showProducts(cat, brand) {
   view.className = "tiles";
   view.innerHTML = list.map(p => {
     const imgs = [p.image].concat(p.more_images || []).filter(Boolean);
-    const pic = imgs.length ? `<img src="${imgs[0]}" alt="${p.name}" data-imgs="${imgs.join('|')}" onclick="nextPhoto(this)">` + (imgs.length > 1 ? `<div style="font-size:12px;color:#777;padding:6px 12px 0">Tap the photo to see more (${imgs.length})</div>` : "") : `<div class="noimg">Photo coming soon</div>`;
+   const pic = imgs.length ? `<img src="${imgs[0]}" alt="${p.name}" data-imgs="${imgs.join('|')}" onclick="openViewer(this)">` + (imgs.length > 1 ? `<div style="font-size:12px;color:#777;padding:6px 12px 0">${imgs.length} photos - tap to view</div>` : "") : `<div class="noimg">Photo coming soon</div>`; 
     const msg = encodeURIComponent(`Hi Eddie Corp, I'm interested in the ${p.name} (${p.price}). Is it available?`);
     return `<div class="card">${pic}<div class="info"><h3>${p.name}</h3><div class="price">${p.price}</div></div>` +
       `<a class="order" href="https://wa.me/${WHATSAPP}?text=${msg}" target="_blank">Order on WhatsApp</a></div>`;
@@ -79,7 +79,22 @@ function nextPhoto(el) {
   const i = (parseInt(el.dataset.i || "0") + 1) % imgs.length;
   el.dataset.i = i;
   el.src = imgs[i];
-                                                                          }
+  let viewImgs = [], viewIndex = 0;
+function openViewer(el) {
+  viewImgs = el.dataset.imgs.split("|");
+  viewIndex = 0;
+  showViewer();
+  document.getElementById("viewer").style.display = "flex";
+}
+function showViewer() {
+  document.getElementById("viewerImg").src = viewImgs[viewIndex];
+  document.getElementById("viewerCount").textContent = (viewIndex + 1) + " / " + viewImgs.length;
+}
+function moveViewer(step) {
+  viewIndex = (viewIndex + step + viewImgs.length) % viewImgs.length;
+  showViewer();
+}
+function closeViewer() { document.getElementById("viewer").style.display = "none"; }                                                                        }
  fetch("products.json?v=" + Date.now())
   .then(r => r.json())
   .then(d => { PRODUCTS = d.products || []; showHome(); })
