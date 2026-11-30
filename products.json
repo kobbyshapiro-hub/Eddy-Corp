@@ -5,7 +5,11 @@
       "brand": "Samsung",
       "name": "Samsung Galaxy S23",
       "price": "GH₵ 6,500",
-      "image": ""
+      "image": "/images/1000341202.jpg",
+      "more_images": [
+        "/images/1000341216.jpg",
+        "/images/1000341216.jpg"
+      ]
     },
     {
       "category": "Phones",
